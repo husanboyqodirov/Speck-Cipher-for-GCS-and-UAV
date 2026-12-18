@@ -1,0 +1,6 @@
+build/
+bin/
+*.o
+# Never commit key files
+*.key
+speck.key
