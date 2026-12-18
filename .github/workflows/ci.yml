@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install OpenSSL headers
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libssl-dev
+      - name: Build
+        run: make CC=${{ matrix.cc }} CFLAGS="-O2 -g -Werror"
+      - name: Test
+        run: make CC=${{ matrix.cc }} CFLAGS="-O2 -g -Werror" test
+      - name: Test with AddressSanitizer and UBSan
+        if: matrix.cc == 'gcc'
+        run: make CC=gcc asan
